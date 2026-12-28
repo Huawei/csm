@@ -23,8 +23,13 @@ CONTROLLER_GEN=$(which controller-gen)
 
 if [ "$CONTROLLER_GEN" = "" ]
 then
+  # restrict permissions on the temporary directory and clean it up on exit
+  OLD_UMASK=$(umask)
+  umask 077
   TMP_DIR=$(mktemp -d)
-  cd $TMP_DIR
+  umask "${OLD_UMASK}"
+  trap 'rm -rf "${TMP_DIR}"' EXIT
+  cd "$TMP_DIR"
   go mod init tmp
   go get sigs.k8s.io/controller-tools/cmd/controller-gen@v0.8.0
   CONTROLLER_GEN=$(which controller-gen)

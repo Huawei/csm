@@ -62,19 +62,26 @@ func (p *PerformanceCollector) Collect(ctx context.Context, req *CollectRequest)
 	return handler(ctx, clientInfo.Client, req)
 }
 
-// MergePerformance merges performance data with object name mapping.
+// MergePerformance merges performance data with complete object data mapping.
+// objectDataMapping maps ObjectId to the full object data (all fields from the
+// storage API response). All fields from the object data are merged into the
+// performance mapData, plus ObjectName (from the NAME field) and ObjectId.
 // This is a helper for performance handlers to compose the final response.
 func MergePerformance(performances []PerformanceIndicators,
-	nameMapping map[string]string, req *CollectRequest) *CollectResponse {
+	objectDataMapping map[string]map[string]string, req *CollectRequest) *CollectResponse {
 
 	response := BuildResponse(req)
 	for _, performance := range performances {
 		mapData := performance.ToMap()
-		objectName, ok := nameMapping[performance.ObjectId]
+		objectData, ok := objectDataMapping[performance.ObjectId]
 		if !ok {
 			continue
 		}
-		mapData[constants.ObjectName] = objectName
+		// Merge all fields from the object data into mapData
+		for key, value := range objectData {
+			mapData[key] = value
+		}
+		mapData[constants.ObjectName] = objectData["NAME"]
 		mapData[constants.ObjectId] = performance.ObjectId
 		AddCollectDetailWithMap(mapData, response)
 	}

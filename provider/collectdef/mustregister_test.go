@@ -39,8 +39,8 @@ func (m *mockRestClient) GetSingleByUrlKey(_ context.Context, _ string) (map[str
 }
 func (m *mockRestClient) GetListByUrlKey(_ context.Context, _ string) ([]map[string]interface{}, error) {
 	return []map[string]interface{}{
-		{"ID": "1", "NAME": "obj1"},
-		{"ID": "2", "NAME": "obj2"},
+		{"ID": "1", "NAME": "obj1", "vstoreId": "1", "vstoreName": "tenant_a"},
+		{"ID": "2", "NAME": "obj2", "vstoreId": "2", "vstoreName": "tenant_b"},
 	}, nil
 }
 func (m *mockRestClient) GetCountByUrlKey(_ context.Context, _ string) (int, error) {
@@ -365,7 +365,8 @@ func TestMustRegister_PerformanceHandlerInvokedSuccess(t *testing.T) {
 			{Name: "name", SourceKey: "NAME"},
 		},
 		PerfLabels: []LabelDef{
-			{Name: "id", SourceKey: "ID"},
+			{Name: "id", SourceKey: "ObjectId"},
+			{Name: "name", SourceKey: "ObjectName"},
 		},
 	}
 
@@ -385,6 +386,10 @@ func TestMustRegister_PerformanceHandlerInvokedSuccess(t *testing.T) {
 	})
 	assert.NoError(t, gotErr)
 	assert.NotNil(t, gotResp)
+	// Verify that complete object data (including vstore fields) is merged
+	assert.Len(t, gotResp.Details, 1)
+	assert.Equal(t, "1", gotResp.Details[0].Data["vstoreId"])
+	assert.Equal(t, "tenant_a", gotResp.Details[0].Data["vstoreName"])
 }
 
 func TestMustRegister_CustomMetricsDataFactorySuccess(t *testing.T) {

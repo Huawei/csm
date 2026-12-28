@@ -98,4 +98,10 @@ const (
 
 	// UnlimitedPrecision defines the unlimited precision of calculation
 	UnlimitedPrecision = -1
+
+	// DefaultVstoreID is the default vstore ID when storage API does not return vstoreId.
+	DefaultVstoreID = "0"
+
+	// DefaultVstoreName is the default vstore name when storage API does not return vstoreName.
+	DefaultVstoreName = "System_vStore"
 )

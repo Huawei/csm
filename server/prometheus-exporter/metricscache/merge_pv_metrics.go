@@ -44,8 +44,8 @@ func NewMergePVMetricsData(backendName, monitorType, metricsType string,
 		mergeIndicators: metricsIndicators}}, nil
 }
 
-func (mergePVMetricsData *MergePVMetricsData) mergeKubePVAndStorageInfo(ctx context.Context,
-	storageNameKey, pvNameKey, volumeType string, pvCacheData []*cmicore.CollectDetail,
+func (mergePVMetricsData *MergePVMetricsData) mergeKubePVAndStorageInfo(storageNameKey,
+	pvNameKey, volumeType string, pvCacheData []*cmicore.CollectDetail,
 	metricsDataCache *MetricsDataCache) (map[string]map[string]string, error) {
 	if len(pvCacheData) == 0 {
 		return nil, errors.New("can not get the pv data when merge")
@@ -152,8 +152,8 @@ func (mergePVMetricsData *MergePVMetricsData) MergeData(ctx context.Context,
 	pvTempData := pvMetricsDataResponse.Details
 	pvMetricsDataResponse.Details = nil
 	for _, volumeType := range metricsIndicatorsList {
-		mergeMapData, err := mergePVMetricsData.mergeKubePVAndStorageInfo(
-			ctx, storageNameKey, "storageName", volumeType, pvTempData, metricsDataCache)
+		mergeMapData, err := mergePVMetricsData.mergeKubePVAndStorageInfo(storageNameKey, "storageName",
+			volumeType, pvTempData, metricsDataCache)
 		if err != nil {
 			log.AddContext(ctx).Warningf("Skip merge pv metricsData of [%s], "+
 				"cause of [%v], try to merge next data", volumeType, err)

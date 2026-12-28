@@ -585,3 +585,69 @@ func TestVstoreCapacityUsage(t *testing.T) {
 		})
 	}
 }
+
+func TestVstoreIDWithDefault(t *testing.T) {
+	tests := []struct {
+		name string
+		data map[string]string
+		want string
+	}{
+		{
+			name: "returns actual vstoreId",
+			data: map[string]string{"vstoreId": "1"},
+			want: "1",
+		},
+		{
+			name: "empty vstoreId returns default",
+			data: map[string]string{"vstoreId": ""},
+			want: "0",
+		},
+		{
+			name: "missing vstoreId returns default",
+			data: map[string]string{},
+			want: "0",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := VstoreIDWithDefault(tt.data)
+			if got != tt.want {
+				t.Errorf("VstoreIDWithDefault() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestVstoreNameWithDefault(t *testing.T) {
+	tests := []struct {
+		name string
+		data map[string]string
+		want string
+	}{
+		{
+			name: "returns actual vstoreName",
+			data: map[string]string{"vstoreName": "tenant_a"},
+			want: "tenant_a",
+		},
+		{
+			name: "empty vstoreName returns default",
+			data: map[string]string{"vstoreName": ""},
+			want: "System_vStore",
+		},
+		{
+			name: "missing vstoreName returns default",
+			data: map[string]string{},
+			want: "System_vStore",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := VstoreNameWithDefault(tt.data)
+			if got != tt.want {
+				t.Errorf("VstoreNameWithDefault() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}

@@ -122,7 +122,7 @@ func generateObjectHandler(def *ObjectDef) (cmicore.ObjectHandler, error) {
 // get raw performance data → get object name mapping → merge → return CollectResponse.
 // Returns an error if the ObjectDef is missing required ID or NAME labels.
 func generatePerformanceHandler(def *ObjectDef) (cmicore.PerformanceHandler, error) {
-	idKey, nameKey, err := findIdNameKeys(def)
+	idKey, _, err := findIdNameKeys(def)
 	if err != nil {
 		return nil, err
 	}
@@ -142,7 +142,7 @@ func generatePerformanceHandler(def *ObjectDef) (cmicore.PerformanceHandler, err
 			return cmicore.BuildResponse(req), nil
 		}
 
-		nameMapping, err := getObjectNameMapping(ctx, client, def, idKey, nameKey)
+		nameMapping, err := getObjectNameMapping(ctx, client, def, idKey)
 		if err != nil {
 			return nil, fmt.Errorf("get name mapping for %s failed: %w", def.CollectType, err)
 		}
@@ -151,9 +151,12 @@ func generatePerformanceHandler(def *ObjectDef) (cmicore.PerformanceHandler, err
 	}, nil
 }
 
-// getObjectNameMapping queries object data and builds an id-to-name mapping.
+// getObjectNameMapping queries object data and builds an id-to-object-data mapping.
+// The returned map maps object ID (as string) to the complete object data
+// (all fields converted to string), enabling performance handlers to access
+// any field from the original object (e.g., vstoreId, vstoreName).
 func getObjectNameMapping(ctx context.Context, client cmicore.RestClient,
-	def *ObjectDef, idKey, nameKey string) (map[string]string, error) {
+	def *ObjectDef, idKey string) (map[string]map[string]string, error) {
 
 	switch def.CollectMode {
 	case CollectModeList:
@@ -161,7 +164,7 @@ func getObjectNameMapping(ctx context.Context, client cmicore.RestClient,
 		if err != nil {
 			return nil, err
 		}
-		return buildNameMapping(data, idKey, nameKey), nil
+		return buildObjectDataMapping(data, idKey), nil
 
 	case CollectModePaginated:
 		countFunc := func(ctx context.Context) (int, error) {
@@ -174,10 +177,11 @@ func getObjectNameMapping(ctx context.Context, client cmicore.RestClient,
 		if err != nil {
 			return nil, err
 		}
-		return buildNameMapping(data, idKey, nameKey), nil
+		return buildObjectDataMapping(data, idKey), nil
 
 	default:
-		return nil, fmt.Errorf("unsupported CollectMode %v for performance name mapping of %s", def.CollectMode, def.CollectType)
+		return nil, fmt.Errorf("unsupported CollectMode %v for performance name mapping of %s",
+			def.CollectMode, def.CollectType)
 	}
 }
 
@@ -201,13 +205,20 @@ func findIdNameKeys(def *ObjectDef) (idKey, nameKey string, err error) {
 	return
 }
 
-// buildNameMapping creates a map[id]name from raw data using the given keys.
-func buildNameMapping(data []map[string]interface{}, idKey, nameKey string) map[string]string {
-	result := make(map[string]string, len(data))
+// buildObjectDataMapping creates a map[id]map[string]string from raw data.
+// Each item's all fields are converted to string and keyed by the item's ID.
+// This enables performance metrics to access any field from the original object.
+func buildObjectDataMapping(data []map[string]interface{}, idKey string) map[string]map[string]string {
+	result := make(map[string]map[string]string, len(data))
 	for _, item := range data {
 		id := fmt.Sprintf("%v", item[idKey])
-		name := fmt.Sprintf("%v", item[nameKey])
-		result[id] = name
+		detailMap := make(map[string]string, len(item))
+		for k, v := range item {
+			if v != nil {
+				detailMap[k] = fmt.Sprintf("%v", v)
+			}
+		}
+		result[id] = detailMap
 	}
 	return result
 }

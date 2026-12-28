@@ -62,12 +62,16 @@ var LunDef = &collectdef.ObjectDef{
 		{Name: "id", SourceKey: "ID"},
 		{Name: "name", SourceKey: "NAME"},
 		{Name: "object", SourceKey: "collectorName"},
+		{Name: "vstore_id", SourceKey: "vstoreId", Transform: collectdef.VstoreIDWithDefault},
+		{Name: "vstore_name", SourceKey: "vstoreName", Transform: collectdef.VstoreNameWithDefault},
 	},
 	PerfLabels: []collectdef.LabelDef{
 		{Name: "endpoint", SourceKey: "backendName"},
 		{Name: "id", SourceKey: "ObjectId"},
 		{Name: "object", SourceKey: "collectorName"},
 		{Name: "name", SourceKey: "ObjectName"},
+		{Name: "vstore_id", SourceKey: "vstoreId", Transform: collectdef.VstoreIDWithDefault},
+		{Name: "vstore_name", SourceKey: "vstoreName", Transform: collectdef.VstoreNameWithDefault},
 	},
 }
 

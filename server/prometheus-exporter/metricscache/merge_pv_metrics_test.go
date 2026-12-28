@@ -31,7 +31,6 @@ import (
 
 func TestMergePVMetricsData_mergeKubePVAndStorageInfo_Success(t *testing.T) {
 	// arrange
-	ctx := context.TODO()
 	storageNameKey := "storageNameKey"
 	pvNameKey := "pvNameKey"
 	volumeType := "lun" // Must match storageTypeMap["oceanstor-san"]
@@ -73,8 +72,8 @@ func TestMergePVMetricsData_mergeKubePVAndStorageInfo_Success(t *testing.T) {
 	}}
 
 	// action
-	gotRes, gotErr := mergePVMetricsData.mergeKubePVAndStorageInfo(ctx, storageNameKey, pvNameKey,
-		volumeType, pvCacheData, metricsDataCache)
+	gotRes, gotErr := mergePVMetricsData.mergeKubePVAndStorageInfo(storageNameKey,
+		pvNameKey, volumeType, pvCacheData, metricsDataCache)
 
 	// assert
 	if !reflect.DeepEqual(gotRes, wantRes) {
@@ -89,7 +88,6 @@ func TestMergePVMetricsData_mergeKubePVAndStorageInfo_Success(t *testing.T) {
 
 func TestMergePVMetricsData_mergeKubePVAndStorageInfo_GetPvDataFailed(t *testing.T) {
 	// arrange
-	ctx := context.TODO()
 	storageNameKey := "storageNameKey"
 	pvNameKey := "pvNameKey"
 	storageType := "storageType"
@@ -100,8 +98,8 @@ func TestMergePVMetricsData_mergeKubePVAndStorageInfo_GetPvDataFailed(t *testing
 	wantErr := fmt.Errorf("can not get the pv data when merge")
 
 	// action
-	gotRes, gotErr := mergePVMetricsData.mergeKubePVAndStorageInfo(ctx, storageNameKey, pvNameKey,
-		storageType, pvCacheData, metricsDataCache)
+	gotRes, gotErr := mergePVMetricsData.mergeKubePVAndStorageInfo(storageNameKey,
+		pvNameKey, storageType, pvCacheData, metricsDataCache)
 
 	// assert
 	if !reflect.DeepEqual(gotErr, wantErr) {
@@ -116,7 +114,6 @@ func TestMergePVMetricsData_mergeKubePVAndStorageInfo_GetPvDataFailed(t *testing
 
 func TestMergePVMetricsData_mergeKubePVAndStorageInfo_GetStorageDataFailed(t *testing.T) {
 	// arrange
-	ctx := context.TODO()
 	storageNameKey := "storageNameKey"
 	pvNameKey := "pvNameKey"
 	storageType := "storageType"
@@ -134,8 +131,8 @@ func TestMergePVMetricsData_mergeKubePVAndStorageInfo_GetStorageDataFailed(t *te
 		})
 
 	// action
-	gotRes, gotErr := mergePVMetricsData.mergeKubePVAndStorageInfo(ctx, storageNameKey, pvNameKey,
-		storageType, pvCacheData, metricsDataCache)
+	gotRes, gotErr := mergePVMetricsData.mergeKubePVAndStorageInfo(storageNameKey,
+		pvNameKey, storageType, pvCacheData, metricsDataCache)
 
 	// assert
 	if !reflect.DeepEqual(gotErr, wantErr) {
@@ -272,7 +269,7 @@ func TestMergePVMetricsData_MergeData_Success(t *testing.T) {
 				Details: []*cmicore.CollectDetail{{Data: map[string]string{}}},
 			}
 		}).ApplyPrivateMethod(mergePVMetricsData, "mergeKubePVAndStorageInfo",
-		func(ctx context.Context, storageNameKey, pvNameKey, storageType string,
+		func(_ *MergePVMetricsData, storageNameKey, pvNameKey, storageType string,
 			pvCacheData []*cmicore.CollectDetail, metricsDataCache *MetricsDataCache) (
 			map[string]map[string]string, error) {
 			return nil, nil
@@ -431,7 +428,7 @@ func TestMergePVMetricsData_MergeData_MergeFailed(t *testing.T) {
 				Details: []*cmicore.CollectDetail{{Data: map[string]string{}}},
 			}
 		}).ApplyPrivateMethod(mergePVMetricsData, "mergeKubePVAndStorageInfo",
-		func(ctx context.Context, storageNameKey, pvNameKey, storageType string,
+		func(_ *MergePVMetricsData, storageNameKey, pvNameKey, storageType string,
 			pvCacheData []*cmicore.CollectDetail, metricsDataCache *MetricsDataCache) (
 			map[string]map[string]string, error) {
 			return nil, mergeErr

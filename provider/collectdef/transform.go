@@ -175,3 +175,19 @@ func DirectValueOf(key string) TransformFunc {
 		return data[key]
 	}
 }
+
+// VstoreIDWithDefault returns data["vstoreId"], or constants.DefaultVstoreID if the key is missing or empty.
+func VstoreIDWithDefault(data map[string]string) string {
+	if v := data["vstoreId"]; v != "" {
+		return v
+	}
+	return constants.DefaultVstoreID
+}
+
+// VstoreNameWithDefault returns data["vstoreName"], or constants.DefaultVstoreName if the key is missing or empty.
+func VstoreNameWithDefault(data map[string]string) string {
+	if v := data["vstoreName"]; v != "" {
+		return v
+	}
+	return constants.DefaultVstoreName
+}

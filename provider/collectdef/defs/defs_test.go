@@ -122,6 +122,52 @@ func TestAllDefsHaveObjectLabels_Success(t *testing.T) {
 	}
 }
 
+func TestLunDef_HasVstoreLabels(t *testing.T) {
+	// arrange & action
+	vstoreIDLabel := findLabelByName(LunDef.ObjectLabels, "vstore_id")
+	vstoreNameLabel := findLabelByName(LunDef.ObjectLabels, "vstore_name")
+	perfVstoreIDLabel := findLabelByName(LunDef.PerfLabels, "vstore_id")
+	perfVstoreNameLabel := findLabelByName(LunDef.PerfLabels, "vstore_name")
+
+	// assert
+	assert.NotNil(t, vstoreIDLabel, "LunDef.ObjectLabels should contain vstore_id")
+	assert.NotNil(t, vstoreNameLabel, "LunDef.ObjectLabels should contain vstore_name")
+	assert.NotNil(t, perfVstoreIDLabel, "LunDef.PerfLabels should contain vstore_id")
+	assert.NotNil(t, perfVstoreNameLabel, "LunDef.PerfLabels should contain vstore_name")
+	assert.Equal(t, "vstoreId", vstoreIDLabel.SourceKey)
+	assert.Equal(t, "vstoreName", vstoreNameLabel.SourceKey)
+	assert.NotNil(t, vstoreIDLabel.Transform, "vstore_id should have Transform for default value")
+	assert.NotNil(t, vstoreNameLabel.Transform, "vstore_name should have Transform for default value")
+}
+
+func TestFilesystemDef_HasVstoreLabels(t *testing.T) {
+	// arrange & action
+	vstoreIDLabel := findLabelByName(FilesystemDef.ObjectLabels, "vstore_id")
+	vstoreNameLabel := findLabelByName(FilesystemDef.ObjectLabels, "vstore_name")
+	perfVstoreIDLabel := findLabelByName(FilesystemDef.PerfLabels, "vstore_id")
+	perfVstoreNameLabel := findLabelByName(FilesystemDef.PerfLabels, "vstore_name")
+
+	// assert
+	assert.NotNil(t, vstoreIDLabel, "FilesystemDef.ObjectLabels should contain vstore_id")
+	assert.NotNil(t, vstoreNameLabel, "FilesystemDef.ObjectLabels should contain vstore_name")
+	assert.NotNil(t, perfVstoreIDLabel, "FilesystemDef.PerfLabels should contain vstore_id")
+	assert.NotNil(t, perfVstoreNameLabel, "FilesystemDef.PerfLabels should contain vstore_name")
+	assert.Equal(t, "vstoreId", vstoreIDLabel.SourceKey)
+	assert.Equal(t, "vstoreName", vstoreNameLabel.SourceKey)
+	assert.NotNil(t, vstoreIDLabel.Transform, "vstore_id should have Transform for default value")
+	assert.NotNil(t, vstoreNameLabel.Transform, "vstore_name should have Transform for default value")
+}
+
+// findLabelByName searches a LabelDef slice for one with matching Name.
+func findLabelByName(labels []collectdef.LabelDef, name string) *collectdef.LabelDef {
+	for i, ld := range labels {
+		if ld.Name == name {
+			return &labels[i]
+		}
+	}
+	return nil
+}
+
 func TestAllPerfDefsHavePerfLabels_Success(t *testing.T) {
 	// arrange
 	defs := []*collectdef.ObjectDef{

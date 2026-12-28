@@ -125,33 +125,71 @@ func TestMergePerformance_Success(t *testing.T) {
 		{Indicators: []int{1, 2}, IndicatorValues: []float64{1.5, 2.5}, ObjectId: "obj1"},
 		{Indicators: []int{1, 2}, IndicatorValues: []float64{3.5, 4.5}, ObjectId: "obj2"},
 	}
-	nameMapping := map[string]string{"obj1": "name1", "obj2": "name2"}
+	objectDataMapping := map[string]map[string]string{
+		"obj1": {"NAME": "name1", "vstoreId": "1", "vstoreName": "tenant_a"},
+		"obj2": {"NAME": "name2", "vstoreId": "2", "vstoreName": "tenant_b"},
+	}
 	req := &CollectRequest{BackendName: "b1", CollectType: "lun", MetricsType: "performance"}
 
 	// action
-	gotResp := MergePerformance(performances, nameMapping, req)
+	gotResp := MergePerformance(performances, objectDataMapping, req)
 
 	// assert
 	assert.Len(t, gotResp.Details, 2)
 	assert.Equal(t, "name1", gotResp.Details[0].Data["ObjectName"])
 	assert.Equal(t, "obj1", gotResp.Details[0].Data["ObjectId"])
+	assert.Equal(t, "1", gotResp.Details[0].Data["vstoreId"])
+	assert.Equal(t, "tenant_a", gotResp.Details[0].Data["vstoreName"])
+	assert.Equal(t, "name2", gotResp.Details[1].Data["ObjectName"])
+	assert.Equal(t, "2", gotResp.Details[1].Data["vstoreId"])
+	assert.Equal(t, "tenant_b", gotResp.Details[1].Data["vstoreName"])
 }
 
-func TestMergePerformance_ObjectIdNotInNameMapping(t *testing.T) {
+func TestMergePerformance_ObjectIdNotInMapping(t *testing.T) {
 	// arrange
 	performances := []PerformanceIndicators{
 		{Indicators: []int{1}, IndicatorValues: []float64{1.0}, ObjectId: "obj1"},
 		{Indicators: []int{1}, IndicatorValues: []float64{2.0}, ObjectId: "obj2"},
 	}
-	nameMapping := map[string]string{"obj2": "name2"}
+	objectDataMapping := map[string]map[string]string{
+		"obj2": {"NAME": "name2"},
+	}
 	req := &CollectRequest{BackendName: "b1", CollectType: "lun", MetricsType: "performance"}
 
 	// action
-	gotResp := MergePerformance(performances, nameMapping, req)
+	gotResp := MergePerformance(performances, objectDataMapping, req)
 
 	// assert
 	assert.Len(t, gotResp.Details, 1)
 	assert.Equal(t, "obj2", gotResp.Details[0].Data["ObjectId"])
+}
+
+func TestMergePerformance_ObjectDataAllFieldsMerged(t *testing.T) {
+	// arrange
+	performances := []PerformanceIndicators{
+		{Indicators: []int{22}, IndicatorValues: []float64{100.0}, ObjectId: "0"},
+	}
+	objectDataMapping := map[string]map[string]string{
+		"0": {"NAME": "lun_001", "ID": "0", "vstoreId": "1", "vstoreName": "tenant_a", "CAPACITY": "2097152"},
+	}
+	req := &CollectRequest{BackendName: "b1", CollectType: "lun", MetricsType: "performance"}
+
+	// action
+	gotResp := MergePerformance(performances, objectDataMapping, req)
+
+	// assert
+	assert.Len(t, gotResp.Details, 1)
+	// All fields from object data should be merged
+	assert.Equal(t, "lun_001", gotResp.Details[0].Data["NAME"])
+	assert.Equal(t, "0", gotResp.Details[0].Data["ID"])
+	assert.Equal(t, "1", gotResp.Details[0].Data["vstoreId"])
+	assert.Equal(t, "tenant_a", gotResp.Details[0].Data["vstoreName"])
+	assert.Equal(t, "2097152", gotResp.Details[0].Data["CAPACITY"])
+	// ObjectName and ObjectId should also be set
+	assert.Equal(t, "lun_001", gotResp.Details[0].Data["ObjectName"])
+	assert.Equal(t, "0", gotResp.Details[0].Data["ObjectId"])
+	// Indicator values should be present
+	assert.Equal(t, "100", gotResp.Details[0].Data["22"])
 }
 
 func TestPerformanceIndicators_ToMap_Success(t *testing.T) {

@@ -347,15 +347,20 @@ func getOwnerInfo(inner innerTag.InnerTag) (apiXuanwuV1.ResourceInfo, error) {
 }
 
 func deleteTag(tags []apiXuanwuV1.Tag, target apiXuanwuV1.Tag) []apiXuanwuV1.Tag {
-	idx := 0
+	idx := -1
 	for i, tag := range tags {
 		if target.ResourceInfo == tag.ResourceInfo {
 			idx = i
 			break
 		}
 	}
-	tags = append(tags[:idx], tags[idx+1:]...)
-	return tags
+	if idx == -1 {
+		return tags
+	}
+	res := make([]apiXuanwuV1.Tag, 0, len(tags)-1)
+	res = append(res, tags[:idx]...)
+	res = append(res, tags[idx+1:]...)
+	return res
 }
 
 func addResourceCheck(inner innerTag.InnerTag) error {

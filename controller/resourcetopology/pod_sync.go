@@ -179,11 +179,15 @@ func filterAvailablePvcInPod(pod *coreV1.Pod) ([]string, error) {
 	for _, container := range pod.Spec.Containers {
 		containerMap[container.Name] = make([]string, 0)
 		for _, volume := range container.VolumeMounts {
-			containerMap[container.Name] = append(containerMap[container.Name], volumeMap[volume.Name])
+			if pvcName, ok := volumeMap[volume.Name]; ok {
+				containerMap[container.Name] = append(containerMap[container.Name], pvcName)
+			}
 		}
 
 		for _, volume := range container.VolumeDevices {
-			containerMap[container.Name] = append(containerMap[container.Name], volumeMap[volume.Name])
+			if pvcName, ok := volumeMap[volume.Name]; ok {
+				containerMap[container.Name] = append(containerMap[container.Name], pvcName)
+			}
 		}
 	}
 
